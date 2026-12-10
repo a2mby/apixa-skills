@@ -6,9 +6,9 @@
   "testedApixaVersions": ["3.0.0"],
   "npmDistTag": "latest",
   "releaseCommit": "007e4919ba4420a410e92d19e1089388273b2cef",
-  "inspectedCommit": "cfc44f46b2ae61fda40dbca016d0cca6effaf32a",
+  "inspectedCommit": "bb1436ee0a9f3002659f0decc964e818c11d280b",
   "migrationGuide": "docs/guides/migrations/v2-to-v3.md",
-  "migrationGuideRevision": "cfc44f46b2ae61fda40dbca016d0cca6effaf32a",
+  "migrationGuideRevision": "bb1436ee0a9f3002659f0decc964e818c11d280b",
   "engines": {
     "node": ">=22"
   },

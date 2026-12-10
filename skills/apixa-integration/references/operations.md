@@ -2,7 +2,7 @@
 
 ## Custom operations
 
-Declarative HTTP operations take `method` and `path`. `kind` is derived: `GET`, `HEAD`, and `OPTIONS` are reads; `POST`, `PUT`, `PATCH`, and `DELETE` are writes. An explicit `kind` must match. Reads are called with one options object. Writes default to `(body, options?)`. Set `hasBody: false` when a write has no body.
+Declare a custom operation only when the backend contract has that route. Kind, `hasBody`, and function operations: [Custom operations](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/docs/guides/features/custom-operations.md) and [Operation customization](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/docs/conventions.md#operation-customization).
 
 ```ts
 import { defineApi } from "apixa";
@@ -15,10 +15,6 @@ const api = defineApi<{ users: User }>()({
       operations: {
         stats: { method: "GET", path: "/stats" },
         archive: { method: "POST", path: "/:id/archive", hasBody: false },
-        exportUser: {
-          kind: "read",
-          run: (ctx, id: string) => ctx.request({ method: "GET", path: `/${id}/export` }),
-        },
       },
     },
   },
@@ -26,33 +22,13 @@ const api = defineApi<{ users: User }>()({
 
 await api.users.stats();
 await api.users.archive({ params: { id: "123" } });
-await api.users.exportUser("123");
 ```
 
-A function operation is `{ kind, run }`. `ctx.request` goes through the same pipeline as a declarative call. Use it when the URL or body is not a single declarative path. Built-in overrides keep the built-in's kind.
-
-Path parameters go in `params`. Extra parent parameters (`/organizations/:orgId/users/:id`) are part of that object on every call that uses the path.
+Path parameters, including parent ids such as `/organizations/:orgId/users/:id`, go in `params` on every call that uses the path. A function operation is `{ kind, run }` and should call `ctx.request` so the call stays on the normal pipeline. Use it when the URL or body is not a single declarative path.
 
 ## Middleware
 
-One object, `middleware`, on the client, resource, or operation. Hooks: `onRequest`, `onAttempt`, `onAttemptResponse`, `onResponse`, `onError`. Order is client, then resource, then operation. `onRequest` sees `request.query` after key transforms. Body transforms run after `onRequest`. `onResponse` runs after unwrap, transforms, parse, and validate, and before `schema.response`. `onAttempt` and `onAttemptResponse` wrap each live HTTP attempt. `retry()` from `onAttemptResponse` spends the remaining retry budget.
-
-```ts
-import { defineApi, isHttpError } from "apixa";
-
-const api = defineApi({
-  baseURL: "https://api.example.com",
-  middleware: {
-    onRequest: [(request) => request.headers.set("X-Trace", "1")],
-    onError: [
-      async (error, { replay }) => {
-        if (isHttpError(error) && error.status === 401 && replay) return replay();
-      },
-    ],
-  },
-  resources: { users: { path: "/users" } },
-});
-```
+One object, `middleware`, on the client, resource, or operation. Hook names, order, mocked calls, and `replay`: [Middleware](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/docs/guides/features/middleware.md).
 
 ## Authentication
 
@@ -85,14 +61,12 @@ const api = defineApi({
 
 `readSessionToken` and `refreshSession` are the app's functions. Per-call `headers` are sent and, in React Query, are not part of the query key. Put a locale or tenant that changes the body into `scope` or `keyParts`, not into a secret header stored in the cache.
 
-`idempotency: true` on a write sends `Idempotency-Key`. Core reuses that key for its own retries and for an error-middleware replay. The backend still decides what the key means. Reads reject the option. Function operations set the header themselves inside `ctx.request`.
+`idempotency: true` on a write sends `Idempotency-Key`. The backend still decides what the key means. Reads reject the option. Key reuse and `createIdempotencyKey`: [Idempotency keys](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/packages/core/README.md#idempotency-keys).
 
 ```ts
 await api.orders.create(body, { idempotencyKey: "checkout-42" });
 ```
 
-`createIdempotencyKey` from `apixa/core` asks the operation's generator for a key when a caller retries the whole call.
-
 ## Redirects
 
-The Fetch transport follows same-origin redirects. A cross-origin redirect throws `SecurityError` before the next host is contacted. List a CDN origin on the operation with `redirectOrigins` when that hop is intentional. It is followed with `GET` or `HEAD` and no headers, cookies, or body. Browsers hide redirect targets, so a browser redirect fails closed. Return the URL in JSON and use a presigned request, documented in [files.md](files.md).
+Cross-origin redirect behavior, `SecurityError`, and `redirectOrigins` are in the [v1.8.0 notes of the public API contract](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/docs/public-api.md). List a CDN origin on the operation only when that hop is intentional. Browsers hide redirect targets, so a browser redirect fails closed. Return the URL in JSON and use a presigned request, documented in [files.md](files.md).
