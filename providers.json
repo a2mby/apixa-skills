@@ -1,0 +1,47 @@
+{
+  "source": "https://github.com/vercel-labs/skills/blob/main/docs/agents.md",
+  "retrieved": "2026-12-10",
+  "installer": {
+    "command": "npx skills add a2mby/apixa-skills",
+    "select": "npx skills add a2mby/apixa-skills --skill apixa-integration --skill apixa-upgrade",
+    "docs": "https://github.com/vercel-labs/skills/blob/main/docs/commands.md"
+  },
+  "agents": [
+    {
+      "name": "Claude Code",
+      "flag": "claude-code",
+      "projectPath": ".claude/skills/",
+      "globalPath": "~/.claude/skills/",
+      "docs": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "name": "Codex",
+      "flag": "codex",
+      "projectPath": ".agents/skills/",
+      "globalPath": "~/.agents/skills/",
+      "docs": "https://developers.openai.com/codex/skills"
+    },
+    {
+      "name": "Cursor",
+      "flag": "cursor",
+      "projectPath": ".agents/skills/",
+      "globalPath": "~/.cursor/skills/",
+      "docs": "https://cursor.com/docs/context/skills",
+      "alsoDiscovers": [".cursor/skills/", "~/.agents/skills/"]
+    },
+    {
+      "name": "Gemini CLI",
+      "flag": "gemini-cli",
+      "projectPath": ".agents/skills/",
+      "globalPath": "~/.gemini/skills/",
+      "docs": "https://geminicli.com/docs/cli/skills/"
+    },
+    {
+      "name": "OpenCode",
+      "flag": "opencode",
+      "projectPath": ".agents/skills/",
+      "globalPath": "~/.config/opencode/skills/",
+      "docs": "https://opencode.ai/docs/skills"
+    }
+  ]
+}

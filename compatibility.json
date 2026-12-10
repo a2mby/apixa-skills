@@ -1,0 +1,124 @@
+{
+  "skillsVersion": "0.1.0",
+  "package": "apixa",
+  "npm": "https://www.npmjs.com/package/apixa",
+  "repository": "https://github.com/a2mby/apixa",
+  "testedApixaVersions": ["3.0.0"],
+  "npmDistTag": "latest",
+  "releaseCommit": "007e4919ba4420a410e92d19e1089388273b2cef",
+  "inspectedCommit": "cfc44f46b2ae61fda40dbca016d0cca6effaf32a",
+  "migrationGuide": "docs/guides/migrations/v2-to-v3.md",
+  "migrationGuideRevision": "cfc44f46b2ae61fda40dbca016d0cca6effaf32a",
+  "engines": {
+    "node": ">=22"
+  },
+  "typescript": ">=5.5",
+  "peers": {
+    "react": {
+      "optional": true,
+      "range": "^18.0.0 || ^19.0.0",
+      "requiredBy": ["apixa/react"]
+    },
+    "@tanstack/react-query": {
+      "optional": true,
+      "range": "^5.90.1",
+      "requiredBy": ["apixa/react", "apixa/react/advanced"]
+    },
+    "zod": {
+      "optional": true,
+      "range": "^4.0.0",
+      "requiredBy": ["apixa/validation"]
+    }
+  },
+  "entries": {
+    "apixa": [
+      "AbortError",
+      "ApiError",
+      "ConfigError",
+      "HttpError",
+      "KEY_CASES",
+      "MockError",
+      "NetworkError",
+      "OPERATION_METADATA",
+      "ParseError",
+      "ResponseShapeError",
+      "SchemaValidationError",
+      "SecurityError",
+      "SerializationError",
+      "TimeoutError",
+      "TransformError",
+      "ValidationError",
+      "computeBackoffMs",
+      "convertKey",
+      "createFetchTransport",
+      "createResource",
+      "defineApi",
+      "defineApis",
+      "detectTransferSupport",
+      "emptyResponse",
+      "getOperationMetadata",
+      "inspectSettings",
+      "isApiError",
+      "isHttpError",
+      "isMockError",
+      "isRetryableStatus",
+      "isTimeoutError",
+      "mockFiles",
+      "nextPageInput",
+      "paginationContextKey",
+      "parseContentDisposition",
+      "parseRetryAfter",
+      "previousPageInput",
+      "transformKeys"
+    ],
+    "apixa/core": [
+      "MockFileStorage",
+      "MockStore",
+      "createIdempotencyKey",
+      "createTransferControl",
+      "defineApi",
+      "isMockFileRef",
+      "mockFileFixture",
+      "mockFiles",
+      "mockFixtureRef",
+      "resetMock"
+    ],
+    "apixa/mocking": [
+      "MockFileStorage",
+      "isMockFileRef",
+      "listDatasetIds",
+      "loadDataset",
+      "mockFileFixture",
+      "mockFiles",
+      "mockFixtureRef"
+    ],
+    "apixa/mocking/register": [],
+    "apixa/mocking/datasets": ["loadDataset", "users"],
+    "apixa/mocking/datasets/users": ["users"],
+    "apixa/mocking/datasets/products": ["products"],
+    "apixa/mocking/datasets/companies": ["companies"],
+    "apixa/mocking/datasets/orders": ["orders"],
+    "apixa/mocking/datasets/posts": ["posts"],
+    "apixa/mocking/datasets/comments": ["comments"],
+    "apixa/mocking/node": ["getDataset", "listDatasets", "loadDataset"],
+    "apixa/validation": ["defineApi", "z"],
+    "apixa/react": [
+      "ApixaHydrationBoundary",
+      "ApixaProvider",
+      "QueryClient",
+      "useResource",
+      "useResourceMutation",
+      "useResourceQuery"
+    ],
+    "apixa/react/advanced": [
+      "QueryClient",
+      "createResourceInfiniteQueryOptions",
+      "createResourceQueryOptions",
+      "dehydrate",
+      "prefetchResourceInfiniteQuery",
+      "prefetchResourceQuery"
+    ]
+  },
+  "removedInV3": ["defineMockApi", "MockApiError", "InvalidSliceError", "MockingErrors"],
+  "notPublished": ["apixa/vue", "apixa/angular", "apixa/tanstack-query", "@apixa/core", "@apixa/mocking", "@apixa/react"]
+}
