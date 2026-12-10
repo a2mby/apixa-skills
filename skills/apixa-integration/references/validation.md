@@ -6,7 +6,7 @@
 
 ## Operation schema
 
-`schema` is `{ body?, query?, response? }` and implements Standard Schema. Body and query types use the schema input. The response type uses the schema output. Body and query run before a live or mocked request. `query` validators are synchronous. Response validation runs after `response` processing and `onResponse`, and before the final structural checks. A paginated result validates the whole page object.
+`schema` is `{ body?, query?, response? }` and implements Standard Schema. Put a schema on an operation when the project already validates that payload, or when the user asked for it. Field lists still come from the backend contract.
 
 ```ts
 import { defineApi, emptyResponse } from "apixa";
@@ -41,29 +41,12 @@ Any Standard Schema validator can be passed on Core `schema` without installing 
 import { defineApi, z } from "apixa/validation";
 ```
 
-A resource `schema.response` validates the entity for `getById`, `create`, `update`, `patch`, `getBy`, `findFirst`, and each item of list operations that use the entity. `schema: { entity: false }` on an operation skips that entity schema.
-
-A failed schema throws `SchemaValidationError` (`code: "VALIDATION_ERROR"`, `phase: "body" | "query" | "response"`).
+Phases, resource `schema`, and `schema: { entity: false }`: [Schemas and ApiState](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/docs/guides/features/schemas.md).
 
 ## Errors
 
-Catch at the app's existing error boundary. Classes and guards below are exported from `apixa`.
+Catch at the app's existing error boundary. Classes and guards are exported from `apixa`. Narrow with `isHttpError`, `isApiError`, `isMockError`, and `isTimeoutError`. Branch HTTP failures on `HttpError.status`.
 
-| Situation | Class | Guard or code |
-| --- | --- | --- |
-| Any Apixa failure | `ApiError` | `isApiError` |
-| HTTP status error | `HttpError` (`status`, `data`) | `isHttpError` |
-| Caller abort | `AbortError` | `code === "ABORT"` |
-| Deadline | `TimeoutError` | `isTimeoutError` |
-| Bad client config | `ConfigError` | `code === "CONFIG"` |
-| Body the encoder cannot send | `SerializationError` | `code === "SERIALIZATION"` |
-| JSON or collection shape | `ParseError`, `ResponseShapeError` | `PARSE`, `RESPONSE_SHAPE` |
-| File rules, missing write body | `ValidationError` | `code === "VALIDATION"`, `violations` |
-| Standard Schema | `SchemaValidationError` | `VALIDATION_ERROR` |
-| Cross-origin redirect | `SecurityError` | `SECURITY` |
-| Key transform cycle or collision | `TransformError` | `TRANSFORM` |
-| Mock store | `MockError` | `isMockError` |
+The class table, codes, and `SchemaValidationError` phases: [Errors](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/docs/guides/features/errors.md).
 
-`HttpError.status` is the status to branch on. `error.request` keeps headers and body for debugging and is non-enumerable, so a log of the error does not print those fields by default. Still avoid logging `Authorization` yourself.
-
-Mock codes are `MOCK_NOT_FOUND`, `MOCK_DUPLICATE_ID`, `MOCK_INVALID_INPUT`, `MOCK_UNSUPPORTED`, and `MOCK_LOAD`.
+`error.request` keeps headers and body for debugging and is non-enumerable, so a log of the error does not print those fields by default. Still avoid logging `Authorization` yourself.

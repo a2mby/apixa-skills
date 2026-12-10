@@ -1,6 +1,6 @@
 # React and TanStack Query
 
-Install `apixa@3.0.0` and `@tanstack/react-query@^5.90.1` in an app that already has React 18 or 19. The hooks use that application's TanStack cache. They do not add a second cache.
+Install `apixa@3.0.0` and `@tanstack/react-query@^5.90.1` only in an app that already has React 18 or 19 and wants these hooks. The hooks use that application's TanStack cache. They do not add a second cache.
 
 ```tsx
 import { ApixaProvider, QueryClient, useResourceQuery } from "apixa/react";
@@ -18,11 +18,11 @@ export function App() {
 
 `ApixaProvider` with `config` constructs one client and keeps it. An existing `QueryClientProvider` also works. Use one of them.
 
-`QueryClient` is TanStack's client plus shorthands `staleTime`, `gcTime`, `retry`, `networkMode`, and `meta` for query defaults. An explicit `defaultOptions.queries` value wins over the shorthand. Mutation defaults are untouched.
+Hook options, key parts, and files: [React package README](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/packages/react/README.md) and [Use Apixa in React](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/docs/guides/getting-started/use-with-react.md).
 
 ## Reads
 
-`useResourceQuery` observes one read, default `getAll`. Every other enabled read is an imperative method on the same result (`users.getById(id)`, `users.count()`), backed by `fetchQuery`. Names that collide with TanStack fields live under `users.operations`.
+`useResourceQuery` observes one read, default `getAll`. Select another read with `operation` and `args`. An argument builder needs `keyParts`, because a function is not a cache identity.
 
 ```tsx
 "use client";
@@ -43,43 +43,15 @@ export function Users() {
 }
 ```
 
-Select another read with `operation` and `args` (the Core argument tuple):
+`signal`, `timeout`, `retry`, `headers`, `meta`, `onTransfer`, and `idempotencyKey` are not part of the query key. A header that changes the body belongs in `scope` or `keyParts`. Leave secrets out of both. `File`, `Blob`, and `FormData` do not belong in `args`, `query`, or `keyParts`. Send files with a mutation.
 
-```tsx
-useResourceQuery(api.users, {
-  queryKey: ["users"],
-  operation: "getById",
-  args: ["42"],
-});
-```
+`invalidate()`, `invalidateLists()`, and `invalidateDetail(id)` mark matching queries stale. Key layout: [Keys, filters, pagination, and cache](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/packages/react/README.md#keys-filters-pagination-and-cache).
 
-An argument builder needs `keyParts`, because a function is not a cache identity. Forward `signal` yourself for a function operation.
-
-List keys are `[...scope, ...queryKey, "list", query?]`. Detail keys use `"detail"` and the id. `signal`, `timeout`, `retry`, `headers`, `meta`, `onTransfer`, and `idempotencyKey` are not part of the key. A header that changes the body belongs in `scope` or `keyParts`. Leave secrets out of both. `File`, `Blob`, `FormData`, `Map`, `Headers`, and the other values TanStack would hash as `{}` throw if they appear in `args`, `query`, or `keyParts`. Send files with a mutation.
-
-`invalidate()`, `invalidateLists()`, and `invalidateDetail(id)` mark matching queries stale.
-
-## Infinite queries
-
-`infinite` on `useResourceQuery` uses `useInfiniteQuery`. You supply `getNextPageParam`. `infinite.query(pageParam)` is valid when Core's options object is the first argument (`getAll`, `findFirst`, `count`, custom reads). `getById`, `getMany`, and `getBy` pass the full tuple through `infinite.args`.
-
-```tsx
-const posts = useResourceQuery(api.posts, {
-  queryKey: ["posts"],
-  infinite: {
-    initialPageParam: 1,
-    getNextPageParam: (last) =>
-      last.page * last.pageSize < last.total ? last.page + 1 : undefined,
-    query: (page) => ({ page, pageSize: 20 }),
-  },
-});
-```
-
-Switching `infinite` on and off in one mounted component throws. Use a different component or a React `key`. `nextPageInput` from `apixa` can build the next input from a `PageResult`.
+`infinite` on `useResourceQuery` uses `useInfiniteQuery`. You supply `getNextPageParam`. Switching `infinite` on and off in one mounted component throws. Use a different component or a React `key`. Details: [Infinite queries](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/packages/react/README.md#infinite-queries).
 
 ## Mutations
 
-`useResourceMutation` exposes every enabled write. `useResource` combines the list query and the mutations on one `queryKey`.
+`useResourceMutation` exposes every enabled write. `useResource` combines the list query and the mutations on one `queryKey`. Every mutation needs an explicit `invalidate` policy.
 
 ```tsx
 import { useResourceMutation } from "apixa/react";
@@ -105,11 +77,7 @@ await users.create({ name: "Ada", email: "ada@example.com" });
 await users.update("42", { name: "Grace" });
 ```
 
-Invalidation runs after success: `"all"` (default), `"lists"`, `false`, a `{ lists, details }` object, or a function. Optimistic updaters are pure. They change cached entries that already have data. A thrown updater sends nothing. `update` and `patch` variables are `[id, body, options?]`.
-
-TanStack mutation `retry` defaults to 0. Set it only when repeating the write is safe. With operation `idempotency`, Apixa reuses one key across those retries.
-
-Query `retry` and Core `retry` are separate budgets. A browser observer retries a few times unless you set `retry: false`. Core `retry` stays off until the client or the call sets it. `POST` and `PATCH` are outside Core's default retry methods.
+`update` and `patch` variables are `[id, body, options?]`. Invalidation values, optimistic updaters, and retry: [Mutations](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/packages/react/README.md#mutations-useresourcemutation). TanStack mutation `retry` defaults to 0. Set it only when repeating the write is safe. Query `retry` and Core `retry` are separate budgets. Core `retry` stays off until the client or the call sets it.
 
 `File` and `Blob` writes use the same mutation functions and an `onTransfer` option. Progress is component state. It is not a query key.
 
@@ -151,4 +119,4 @@ export default async function Page() {
 
 Create that `QueryClient` per request. A shared server client mixes users. Give the client component a `staleTime` when the hydrated list should not refetch immediately. `dehydrate` omits queries whose data is a `Blob`, `File`, `ArrayBuffer`, or `ReadableStream`. Fetch those on the client. Keep signed URLs and secrets out of query keys and out of the dehydrated payload.
 
-`headers` and `meta` on a call are not part of the query key or the dehydrated state.
+`headers` and `meta` on a call are not part of the query key or the dehydrated state. The same layout is in [Server rendering](https://github.com/a2mby/apixa/blob/bb1436ee0a9f3002659f0decc964e818c11d280b/packages/react/README.md#server-rendering-nextjs-app-router).
